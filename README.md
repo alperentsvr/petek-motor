@@ -23,10 +23,12 @@ tarayıcıdakiyle bit bit aynı çıkar (`test/parity.test.js`).
 | GET | `/healthz` | Sağlık kontrolü |
 | GET | `/api/version` | Sürüm, çekirdek özeti, çalışma bilgisi |
 | GET | `/api/log` | Son 100 çözümün günlüğü (serbestlik derecesi, bant genişliği, adım, olay, süre) |
-| POST | `/api/lab` | Kuvvet laboratuvarı: `{P, s, sup, loads}` → `{kind, s, D, R, P, log}` |
+| POST | `/api/lab` | Kuvvet laboratuvarı: `{P, s, sup, loads}` (noktasal) ya da `{P, s, load: 'press'\|'pull', F}` (üst kenardan rijit plakayla pres/çekme, F toplam N) → `{kind, s, D, R, P, load, F, log}` |
 | POST | `/api/test` | Standart test (dört şekil): `{P}` (`P.sign` 1 basma, -1 çekme) → `{kind, out, P, log}`. `Accept: application/x-ndjson` ile her şekil bitince `{"partial":"tri"}` satırı akar |
 
 `P`: `W, t, tf, h, rho, E, nu, st, sc, rot, mode (cell|wall|off), target, a` (mm, g/cm³, MPa, g).
+`load`: `point` (varsayılan), `press`, `pull`. Pres/çekmede alt kenar sabit, üst kenar plakaya bağlı; sonuç `R.platen` (k0, Fy1, Fpk, Fb0) ve her adımda mesnet tepkileri `R.snaps[].R` içerir.
+`/api/version` yanıtındaki `features` listesi sayfanın sunucuyu kullanıp kullanmayacağına karar vermesi içindir.
 `s`: `tri|sq|pen|hex`. `sup`: `alt|altust|dort`. `loads`: `[{id, x, y, F (N), ang (derece)}]`.
 
 Yanıtlarda sonsuz değerler `{"$n":"Infinity"}` olarak gelir; `engine.revive` ile `JSON.parse` sırasında geri çevrilir.
@@ -49,8 +51,7 @@ Bağımlılık yoktur, Node 20+ yeterli.
 - Dört şeklin kütlesinin hedef gramajla 0,1 g içinde eşit olması
 - API çıktısının tarayıcıdaki Web Worker çıktısıyla birebir aynı olması
 
-Bilinen durum: saf eksenel çekmede olay "Plastik mafsal" olarak kaydediliyor ve analiz
-"Kopma" ile bitmiyor (testte `todo`). Çekirdek sayfayla aynı kalsın diye henüz düzeltilmedi.
+Gramaj eşitleme: sayfa hedefi panelin ulaşabileceği aralıkta kabul eder (alt sınır çerçeve kütlesinin 1,15 katı, üst sınır dolu plakanın %78'i; varsayılan 150×150×8 mm PETG için 36–190 g).
 
 ## Render
 

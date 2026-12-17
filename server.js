@@ -57,7 +57,7 @@ const routes = {
     busy++;
     try {
       const { result, log } = engine.lab(input);
-      console.log(`[lab] ${log.shape} ${log.support} yük=${log.loads} dof=${log.freeDof} bant=${log.bandwidth} adım=${log.steps} olay=${log.events} ${log.mode} ${log.ms.total}ms`);
+      console.log(`[lab] ${log.shape} ${log.load} ${log.support} yük=${log.loads} dof=${log.freeDof} bant=${log.bandwidth} adım=${log.steps} olay=${log.events} ${log.mode} ${log.ms.total}ms`);
       send(req, res, 200, { ...pack(result), log });
     } finally { busy--; }
   },

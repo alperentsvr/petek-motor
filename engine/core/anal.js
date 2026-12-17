@@ -7,7 +7,7 @@ function sizeShape(shape,P,mode,target,aMan){
   let a=aMan,clamp=null;
   let t=P.t,G,m;
   if(mode==='cell'){let tg=target;for(let r=0;r<3;r++){const z=sizeFor(shape,P,tg);a=z.a;clamp=z.clamp||null;G=buildGeom(shape,a,P);m=massRaster(G,P);
-      const est=massOf(shape,a,P);if(Math.abs(m-target)<0.01*target||clamp)break;tg=tg*target/m;}}
+      const est=massOf(shape,a,P);if(Math.abs(m-target)<0.01*target||clamp||!(m>0))break;tg=tg*target/m;}}
   else{G=buildGeom(shape,a,P);m=massRaster(G,P);}
   if(mode!=='off'){let t0=t,m0=m,t1=t*Math.min(1.6,Math.max(0.6,target/m));
     for(let it=0;it<12;it++){const G1=buildGeom(shape,a,{...P,t:t1}),m1=massRaster(G1,{...P,t:t1});G=G1;m=m1;t=t1;
@@ -51,7 +51,7 @@ function bandSolve(B,nf,bw,F){const w=bw+1,x=Float64Array.from(F);
   for(let i=0;i<nf;i++){let s=x[i];for(let k=Math.max(0,i-bw);k<i;k++)s-=B[i*w+(i-k)]*x[k];x[i]=s/B[i*w];}
   for(let i=nf-1;i>=0;i--){let s=x[i];const km=Math.min(nf-1,i+bw);for(let k=i+1;k<=km;k++)s-=B[k*w+(k-i)]*x[k];x[i]=s/B[i*w];}return x;}
 function bandMul(B,nf,bw,x){const w=bw+1,y=new Float64Array(nf);for(let i=0;i<nf;i++){y[i]+=B[i*w]*x[i];for(let k=Math.max(0,i-bw);k<i;k++){const v=B[i*w+(i-k)];y[i]+=v*x[k];y[k]+=v*x[i];}}return y;}
-function analyze(M,P,sign){// sign 1 compression, -1 tension
+function analyze(M,P,sign,opt){// sign 1 compression, -1 tension; opt.R: keep support reactions per snapshot
   const{nodes,els,W}=M,nn=nodes.length,nd=3*nn,dTop=sign===1?-1:1;
   for(const e of els){e.N=0;e.Mi=0;e.Mj=0;e.hi=false;e.hj=false;e.ax=false;}
   const pres=new Map();nodes.forEach(([x,y],i)=>{if(y<0.01){pres.set(3*i,0);pres.set(3*i+1,0);}else if(y>W-0.01){pres.set(3*i,0);pres.set(3*i+1,dTop);}});
@@ -59,7 +59,8 @@ function analyze(M,P,sign){// sign 1 compression, -1 tension
   let bw=0;for(const e of els){e.dofs=[3*e.i,3*e.i+1,3*e.i+2,3*e.j,3*e.j+1,3*e.j+2];const r=e.dofs.map(d=>ridx[d]).filter(v=>v>=0);bw=Math.max(bw,Math.max(...r)-Math.min(...r));}
   const w=bw+1,u=new Float64Array(nd),kr=1e-6*P.E*P.h*P.t**3/12;
   const Npt=e=>P.st*e.A,Npc=e=>P.sc*e.A,Mp=e=>(P.st+P.sc)/2*P.h*e.t*e.t/4;
-  const snaps=[{d:0,F:0,N:els.map(()=>0),Mi:els.map(()=>0),Mj:els.map(()=>0),u:new Float64Array(nd),h:els.map(()=>0)}];
+  const wR=!!(opt&&opt.R),Racc=wR?new Float64Array(nd):null;
+  const snaps=[{d:0,F:0,N:els.map(()=>0),Mi:els.map(()=>0),Mj:els.map(()=>0),u:new Float64Array(nd),h:els.map(()=>0)}];if(wR)snaps[0].R=new Float64Array(nd);
   let dTot=0,FTot=0,k0=0,Fy1=Infinity,Fb0=Infinity,mode='Sınır',U0=null;const events=[];const dmax=0.06*W;let vPrev=null;
   for(let step=0;step<80;step++){
     const B=new Float64Array(nf*w),Gb=new Float64Array(nf*w),F=new Float64Array(nf),E6=[];
@@ -69,9 +70,9 @@ function analyze(M,P,sign){// sign 1 compression, -1 tension
     const bad=bandFactor(B,nf,bw);
     if(bad>=0&&step>0){mode=events.length&&events[events.length-1].type==='Burkulma'?'Burkulma':'Plastik çökme';break;}
     const x=bandSolve(B,nf,bw,F);const du=new Float64Array(nd);for(let d=0;d<nd;d++)du[d]=ridx[d]>=0?x[ridx[d]]:pres.get(d);
-    let kF=0;const inc=[];
+    let kF=0;const inc=[],dR=wR?new Float64Array(nd):null;
     els.forEach((e,q)=>{const k=E6[q],ue=e.dofs.map(d=>du[d]);const fg=k.Kt.map(r=>r.reduce((z,v,m)=>z+v*ue[m],0));
-      [e.i,e.j].forEach((n,m)=>{if(nodes[n][1]>W-0.01)kF+=fg[3*m+1];});
+      [e.i,e.j].forEach((n,m)=>{if(nodes[n][1]>W-0.01)kF+=fg[3*m+1];});if(wR)e.dofs.forEach((d,m)=>{if(ridx[d]<0)dR[d]+=fg[m];});
       const ul=k.RT.map(r=>r.reduce((z,v,m)=>z+v*ue[m],0));const fl=k.kc.map(r=>r.reduce((z,v,m)=>z+v*ul[m],0));
       inc.push({n:fl[3],mi:fl[2],mj:-fl[5],U:0.5*ue.reduce((z,v,m)=>z+v*fg[m],0)});});
     kF=kF*dTop;// positive load in test direction
@@ -96,11 +97,11 @@ function analyze(M,P,sign){// sign 1 compression, -1 tension
       if(!e.hj){const d=hingeD(e.Mj,o.mj);if(d<dmin){dmin=d;ev={q,type:'Plastik mafsal',end:'j'};}}
       if(!e.ax){let d=Infinity,ty='';if(o.n<0&&e.N>-Npc(e)){d=(-Npc(e)-e.N)/o.n;ty='Ezilme';}else if(o.n>0){d=Math.max(0,(Npt(e)-e.N)/o.n);ty='Akma (çekme)';}if(ty==='Akma (çekme)'?d<=dmin*(1+1e-6):d>1e-12&&d<dmin){dmin=d;ev={q,type:ty};}}});
     let dd=Math.min(dmin,db,dmax-dTot),kind=dd===db?'b':dd===dmin?'p':'lim';if(!(dd>0))dd=0;
-    els.forEach((e,q)=>{e.N+=dd*inc[q].n;e.Mi+=dd*inc[q].mi;e.Mj+=dd*inc[q].mj;});for(let d=0;d<nd;d++)u[d]+=dd*du[d];dTot+=dd;FTot+=dd*kF;
+    els.forEach((e,q)=>{e.N+=dd*inc[q].n;e.Mi+=dd*inc[q].mi;e.Mj+=dd*inc[q].mj;});for(let d=0;d<nd;d++)u[d]+=dd*du[d];if(wR)for(let d=0;d<nd;d++)Racc[d]+=dd*dR[d];dTot+=dd;FTot+=dd*kF;
     let label=null;
     if(kind==='p'&&ev){const e=els[ev.q];if(ev.type==='Plastik mafsal'){if(ev.end==='i')e.hi=true;else e.hj=true;}else{e.ax=true;e.hi=true;e.hj=true;}label={type:ev.type,el:ev.q,F:FTot,d:dTot};events.push(label);}
     else if(kind==='b'){label={type:'Burkulma',el:-1,F:FTot,d:dTot};events.push(label);}
-    snaps.push({d:dTot,F:FTot,N:els.map(e=>e.N),Mi:els.map(e=>e.Mi),Mj:els.map(e=>e.Mj),u:Float64Array.from(u),h:els.map(e=>(e.hi?1:0)|(e.hj?2:0)|(e.ax?4:0)),ev:label});
+    snaps.push({d:dTot,F:FTot,N:els.map(e=>e.N),Mi:els.map(e=>e.Mi),Mj:els.map(e=>e.Mj),u:Float64Array.from(u),h:els.map(e=>(e.hi?1:0)|(e.hj?2:0)|(e.ax?4:0)),ev:label});if(wR)snaps.at(-1).R=Float64Array.from(Racc);
     if(kind==='b'){mode='Burkulma';break;}if(label&&label.type==='Akma (çekme)'){mode='Kopma';break;}if(kind==='lim'){mode='Sınır';break;}
   }
   let Fpk=0;for(const s of snaps)Fpk=Math.max(Fpk,s.F);

@@ -65,4 +65,17 @@ function loads(list, W) {
   });
 }
 
-module.exports = { InputError, params, shape, support, loads, SHAPES, SUPPORTS, MODES };
+// Yük tipi: point (noktasal kuvvetler), press (üstten pres), pull (çekme). Eski istemciler göndermez: point.
+const LOADS = ['point', 'press', 'pull'];
+function loadKind(k) {
+  if (k === undefined || k === null) return 'point';
+  if (!LOADS.includes(k)) throw new InputError(`load şunlardan biri olmalı: ${LOADS.join(', ')}`);
+  return k;
+}
+function force(F) {
+  const x = Number(F);
+  if (!Number.isFinite(x) || x <= 0 || x > 1e7) throw new InputError('F 0 ile 1e7 N arasında olmalı');
+  return x;
+}
+
+module.exports = { InputError, params, shape, support, loads, loadKind, force, LOADS, SHAPES, SUPPORTS, MODES };

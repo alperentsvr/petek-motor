@@ -65,6 +65,8 @@ function buildGeom(shape,a,P){
   let E=[];
   S.forEach((s,i)=>{const t=[...new Set(ts[i].map(v=>Math.round(v*1e7)/1e7))].sort((p,q)=>p-q);
     let prev=nid(s[0],s[1]);for(let k=1;k<t.length;k++){const x=s[0]+t[k]*(s[2]-s[0]),y=s[1]+t[k]*(s[3]-s[1]);const id=nid(x,y);if(id!==prev)E.push([prev,id,s[4]]);prev=id;}});
+  // snap near-boundary nodes onto the frame (a lattice vertex within the merge tolerance would lift the frame node off it)
+  const sn=v=>{const d=Math.abs(v),e=Math.abs(W-v);return d>1e-9&&d<0.06?0:e>1e-9&&e<0.06?W:v;};for(let i=0;i<X.length;i++){X[i]=sn(X[i]);Y[i]=sn(Y[i]);}
   // collapse short edges
   const par=X.map((_,i)=>i),f=i=>par[i]===i?i:(par[i]=f(par[i]));
   const onB=i=>X[i]<0.01||Y[i]<0.01||X[i]>W-0.01||Y[i]>W-0.01;

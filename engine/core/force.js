@@ -51,3 +51,8 @@ function analyzeForce(M,P,sup,loads){
     if(kind==='b'){mode='Burkulma';break;}if(label&&label.type==='Kopma'){mode='Kopma';break;}if(kind==='lim'){mode='Sınır';break;}
   }
   return{snaps,events,mode,Ly1,Lb0,lamU:lam,applied,sup:[...pres.keys()].filter(d=>d%3===1).map(d=>(d-1)/3)};}
+// Rijit plakayla üst kenardan pres (sign 1) ya da çekme (sign -1): alt kenar sabit, üst kenar plakaya bağlı.
+// Deplasman kontrollü analyze() sonucunu kuvvet laboratuvarının biçimine çevirir: lam = F / Ft.
+function analyzePlaten(M,P,sign,Ft){const T=analyze(M,P,sign,{R:true}),f=Ft>0?Ft:1;
+  return{snaps:T.snaps.map(s=>({...s,lam:s.F/f})),events:T.events.map(e=>({...e,type:e.type==='Akma (çekme)'?'Kopma':e.type,lam:e.F/f})),mode:T.mode,Ly1:T.Fy1/f,Lb0:T.Fb0/f,lamU:T.Fpk/f,applied:[],
+    platen:{sign,F:Ft,k0:T.k0,Fy1:T.Fy1,Fpk:T.Fpk,Fb0:T.Fb0,dEnd:T.snaps.at(-1).d}};}

@@ -23,8 +23,13 @@ main{max-width:1240px;margin:0 auto;padding:14px 16px 40px}
 .seg input:checked+label{background:var(--ink);border-color:var(--ink);color:var(--bg)}
 .tabs .seg input:checked+label{background:var(--co);border-color:var(--co);color:#fff}
 .seg input:focus-visible+label{outline:3px solid var(--co2);outline-offset:2px}
-input[type=number],select{font:16px Inter,sans-serif;padding:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);min-height:44px;width:100%}
-.mass{display:flex;align-items:center;gap:6px}.mass input{width:96px}
+input[type=number],input.num,select{font:16px Inter,sans-serif;padding:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);min-height:44px;width:100%}
+.mass{display:flex;align-items:center;gap:0}.mass input{width:84px;text-align:center;border-inline:0}.mass .u{margin-left:8px;color:var(--mut);font-size:15px}
+.stp{min-width:44px;padding:0;font-size:20px;line-height:1;font-weight:600}
+input[aria-invalid=true]{border-color:#c4122f!important;outline:2px solid #c4122f;outline-offset:-1px}
+.msg{font-size:13px;margin:0;min-height:0;color:var(--mut)}.msg.err{color:#c4122f;font-weight:600}.msg.warn{color:#c77700;font-weight:600}
+.kg{font-size:13px;color:var(--mut)}
+body[data-load=point] .only-plat,body:not([data-load=point]) .only-point{display:none}
 input:focus-visible,select:focus-visible,summary:focus-visible,button:focus-visible,tr:focus-visible{outline:3px solid var(--co2);outline-offset:2px}
 details.set{margin-top:10px;border:1px solid var(--line);padding:8px 14px;background:var(--zone)}
 details.set summary{cursor:pointer;font-weight:600;min-height:32px;display:flex;align-items:center}
@@ -86,7 +91,7 @@ body[data-tab=lab] .only-test,body[data-tab=test] .only-lab{display:none}
 @media(prefers-reduced-motion:no-preference){.toast{animation:in .25s ease-out}@keyframes in{from{transform:translateY(-8px);opacity:0}}}
 details.note{margin-top:30px;border-top:2px solid var(--ink);padding-top:10px}details.note summary{cursor:pointer;font-weight:600;min-height:32px}details.note li{margin:5px 0;max-width:80ch}
 @media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:2px 0;padding-inline-start:8em;white-space:normal}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;color:var(--mut)}.stack td:empty{display:none}}
-</style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head><body data-tab="lab">
+</style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head><body data-tab="lab" data-load="point">
 <header><div class="in"><h1>Petek panel dayanıklılık simülatörü</h1><span id="spec"></span></div></header>
 <div id="toasts"></div>
 <main>
@@ -94,29 +99,30 @@ details.note{margin-top:30px;border-top:2px solid var(--ink);padding-top:10px}de
 <div class="grp tabs"><span>Mod</span><div class="seg"><input type="radio" name="tab" id="tab-lab" value="lab" checked><label for="tab-lab">Kuvvet laboratuvarı</label><input type="radio" name="tab" id="tab-test" value="test"><label for="tab-test">Standart test</label></div></div>
 <div class="grp"><span>Hücre şekli</span><div class="seg">
 <input type="radio" name="sh" id="sh-tri" value="tri"><label for="sh-tri">Üçgen</label><input type="radio" name="sh" id="sh-sq" value="sq"><label for="sh-sq">Kare</label><input type="radio" name="sh" id="sh-pen" value="pen"><label for="sh-pen">Beşgen</label><input type="radio" name="sh" id="sh-hex" value="hex" checked><label for="sh-hex">Altıgen</label></div></div>
-<div class="grp" id="rowM"><span>Her panelin gramajı</span><label class="mass"><input id="mt" type="number" value="120" min="20" max="1000" step="5" aria-label="Gramaj"> g</label></div>
+<div class="grp" id="rowM"><span>Her panelin gramajı <span id="mtR"></span></span><div class="mass"><button type="button" class="stp" data-for="mt" data-d="-5" aria-label="Gramajı 5 g azalt">−</button><input id="mt" type="text" inputmode="decimal" class="num" autocomplete="off" enterkeyhint="done" value="120" min="36" max="190" aria-label="Gramaj (g)" aria-describedby="mtMsg"><button type="button" class="stp" data-for="mt" data-d="5" aria-label="Gramajı 5 g artır">+</button><span class="u">g</span></div><p id="mtMsg" class="msg" role="status"></p></div>
+<div class="grp only-lab"><span>Yükleme</span><div class="seg"><input type="radio" name="lt" id="lt-point" value="point" checked><label for="lt-point">Noktasal kuvvet</label><input type="radio" name="lt" id="lt-press" value="press"><label for="lt-press">Üstten pres</label><input type="radio" name="lt" id="lt-pull" value="pull"><label for="lt-pull">Çekme</label></div></div>
 <div class="grp only-test"><span>Test</span><div class="seg"><input type="radio" name="ts" id="ts-c" value="1" checked><label for="ts-c">Basma</label><input type="radio" name="ts" id="ts-t" value="-1"><label for="ts-t">Çekme</label></div></div>
 </div>
 <details class="set"><summary>Panel, eşitleme ve malzeme ayarları</summary><div class="sg">
 <label>Gramaj eşitleme<select id="mode"><option value="cell">Hücre boyu otomatik, duvar sabit</option><option value="wall">Duvar kalınlığı otomatik, hücre sabit</option><option value="off">Kapalı, elle</option></select></label>
-<label id="rowA">Hücre kenarı (mm)<input id="a" type="number" value="15" min="4" max="80" step="0.5"></label>
-<label>Panel kenarı (mm)<input id="W" type="number" value="150" min="60" max="300" step="5"></label>
-<label>Duvar kalınlığı (mm)<input id="t" type="number" value="5" min="0.8" max="12" step="0.1"></label>
-<label>Çerçeve kalınlığı (mm)<input id="tf" type="number" value="5" min="0.8" max="15" step="0.1"></label>
-<label>Yükseklik (mm)<input id="h" type="number" value="8" min="2" max="40" step="0.5"></label>
+<label id="rowA">Hücre kenarı (mm)<input id="a" type="text" inputmode="decimal" class="num" autocomplete="off" enterkeyhint="done" value="15" min="4" max="80" step="0.5"></label>
+<label>Panel kenarı (mm)<input id="W" type="text" inputmode="decimal" class="num" autocomplete="off" enterkeyhint="done" value="150" min="60" max="300" step="5"></label>
+<label>Duvar kalınlığı (mm)<input id="t" type="text" inputmode="decimal" class="num" autocomplete="off" enterkeyhint="done" value="5" min="0.8" max="12" step="0.1"></label>
+<label>Çerçeve kalınlığı (mm)<input id="tf" type="text" inputmode="decimal" class="num" autocomplete="off" enterkeyhint="done" value="5" min="0.8" max="15" step="0.1"></label>
+<label>Yükseklik (mm)<input id="h" type="text" inputmode="decimal" class="num" autocomplete="off" enterkeyhint="done" value="8" min="2" max="40" step="0.5"></label>
 <label>Hücre yönü<span class="seg"><input type="radio" name="dir" id="dir-0" value="0" checked><label for="dir-0">0°</label><input type="radio" name="dir" id="dir-90" value="1"><label for="dir-90">90°</label></span></label>
 <label>Malzeme<select id="mat"><option value="petg">PETG</option><option value="pla">PLA</option><option value="abs">ABS</option></select></label>
-<label>Elastisite modülü (MPa)<input id="E" type="number" value="2000" step="50"></label>
-<label>Poisson oranı<input id="nu" type="number" value="0.38" step="0.01"></label>
-<label>Çekme dayanımı (MPa)<input id="st" type="number" value="45" step="1"></label>
-<label>Basma dayanımı (MPa)<input id="sc" type="number" value="55" step="1"></label>
-<label>Yoğunluk (g/cm³)<input id="rho" type="number" value="1.27" step="0.01"></label>
+<label>Elastisite modülü (MPa)<input id="E" min="100" max="200000" type="text" inputmode="decimal" class="num" autocomplete="off" enterkeyhint="done" value="2000" step="50"></label>
+<label>Poisson oranı<input id="nu" min="0" max="0.49" type="text" inputmode="decimal" class="num" autocomplete="off" enterkeyhint="done" value="0.38" step="0.01"></label>
+<label>Çekme dayanımı (MPa)<input id="st" min="1" max="2000" type="text" inputmode="decimal" class="num" autocomplete="off" enterkeyhint="done" value="45" step="1"></label>
+<label>Basma dayanımı (MPa)<input id="sc" min="1" max="2000" type="text" inputmode="decimal" class="num" autocomplete="off" enterkeyhint="done" value="55" step="1"></label>
+<label>Yoğunluk (g/cm³)<input id="rho" min="0.1" max="25" type="text" inputmode="decimal" class="num" autocomplete="off" enterkeyhint="done" value="1.27" step="0.01"></label>
 </div></details>
 <div class="stat"><p id="busy" role="status"></p><p id="eng" role="status" title="Hesabın nerede yapıldığı"><i></i><span>Motor: bağlanıyor…</span></p></div>
 <div class="top">
 <div class="sheet">
-<div class="tb"><div class="seg only-lab"><input type="radio" name="tool" id="tool-add" value="add" checked><label for="tool-add">Kuvvet ekle</label><input type="radio" name="tool" id="tool-ins" value="ins"><label for="tool-ins">Nokta ölç</label></div>
-<label class="only-lab" style="min-width:170px"><span class="sr">Sabitleme</span><select id="sup"><option value="alt">Alt kenar sabit</option><option value="altust">Alt ve üst kenar sabit</option><option value="dort">Dört kenar sabit</option></select></label>
+<div class="tb"><div class="seg only-lab only-point"><input type="radio" name="tool" id="tool-add" value="add" checked><label for="tool-add">Kuvvet ekle</label><input type="radio" name="tool" id="tool-ins" value="ins"><label for="tool-ins">Nokta ölç</label></div>
+<label class="only-lab only-point" style="min-width:170px"><span class="sr">Sabitleme</span><select id="sup"><option value="alt">Alt kenar sabit</option><option value="altust">Alt ve üst kenar sabit</option><option value="dort">Dört kenar sabit</option></select></label>
 <label class="chk"><input type="checkbox" id="def" checked> Şekil değişimi</label></div>
 <svg id="pan" role="img" aria-label="Panel çizimi ve zorlanma haritası"></svg>
 <div class="leg"><span>Zorlanma 0</span><i></i><span>tam plastik</span><em class="h">mafsal</em><em>× kırık duvar</em></div>
@@ -125,9 +131,10 @@ details.note{margin-top:30px;border-top:2px solid var(--ink);padding-top:10px}de
 <div>
 <div class="only-lab">
 <div class="kpis" id="lkpi"></div>
-<div class="card"><h2>Kuvvetler</h2><div id="loads"></div>
-<div class="add"><label>Yeni kuvvet (N)<input id="nf" type="number" value="500" min="1" step="50"></label><label>Yönü<select id="nd"><option value="270">Aşağı</option><option value="90">Yukarı</option><option value="0">Sağa</option><option value="180">Sola</option><option value="225">Sol-aşağı</option><option value="315">Sağ-aşağı</option></select></label><button type="button" id="clr">Hepsini sil</button></div>
+<div class="card only-point"><h2>Kuvvetler</h2><div id="loads"></div>
+<div class="add"><label>Yeni kuvvet (N)<input id="nf" type="text" inputmode="decimal" class="num" autocomplete="off" enterkeyhint="done" value="500" min="1" max="10000000"><span class="kg" id="nfkg"></span></label><label>Yönü<select id="nd"><option value="270">Aşağı</option><option value="90">Yukarı</option><option value="0">Sağa</option><option value="180">Sola</option><option value="225">Sol-aşağı</option><option value="315">Sağ-aşağı</option></select></label><button type="button" id="clr">Hepsini sil</button></div>
 <p class="hint">“Kuvvet ekle” seçiliyken panelde bir noktaya dokun; en yakın duvar düğümüne kuvvet eklenir. Aynı noktaya tekrar dokunursan kuvvet artar.</p></div>
+<div class="card only-plat"><h2 id="pH">Pres kuvveti</h2><p class="hint" id="pDesc" style="margin:0 0 8px"></p><div class="grp"><span>Toplam kuvvet (N)</span><div class="mass"><button type="button" class="stp" data-for="pf" data-d="-500" aria-label="Kuvveti 500 N azalt">−</button><input id="pf" type="text" inputmode="decimal" class="num" autocomplete="off" enterkeyhint="done" value="5000" min="1" max="10000000" aria-label="Toplam kuvvet (N)" style="width:110px"><button type="button" class="stp" data-for="pf" data-d="500" aria-label="Kuvveti 500 N artır">+</button><span class="u">N</span></div><span class="kg" id="pkg"></span></div></div>
 <div class="card" id="wcard"></div>
 </div>
 <div class="only-test">
@@ -216,6 +223,8 @@ function buildGeom(shape,a,P){
   let E=[];
   S.forEach((s,i)=>{const t=[...new Set(ts[i].map(v=>Math.round(v*1e7)/1e7))].sort((p,q)=>p-q);
     let prev=nid(s[0],s[1]);for(let k=1;k<t.length;k++){const x=s[0]+t[k]*(s[2]-s[0]),y=s[1]+t[k]*(s[3]-s[1]);const id=nid(x,y);if(id!==prev)E.push([prev,id,s[4]]);prev=id;}});
+  // snap near-boundary nodes onto the frame (a lattice vertex within the merge tolerance would lift the frame node off it)
+  const sn=v=>{const d=Math.abs(v),e=Math.abs(W-v);return d>1e-9&&d<0.06?0:e>1e-9&&e<0.06?W:v;};for(let i=0;i<X.length;i++){X[i]=sn(X[i]);Y[i]=sn(Y[i]);}
   // collapse short edges
   const par=X.map((_,i)=>i),f=i=>par[i]===i?i:(par[i]=f(par[i]));
   const onB=i=>X[i]<0.01||Y[i]<0.01||X[i]>W-0.01||Y[i]>W-0.01;
@@ -231,6 +240,7 @@ function buildGeom(shape,a,P){
   const els=E2.filter(e=>vis.has(e[0])&&vis.has(e[1])).map(([p,q,tg])=>({i:map.get(p),j:map.get(q),tg}));
   return{nodes,els};
 }
+
 function massRaster(G,P){const res=0.2,tf=P.tf,o=-tf,W=P.W,n=Math.ceil((W+2*tf)/res)+1,grid=new Float32Array(n*n);
   for(const e of G.els){const[x1,y1]=G.nodes[e.i],[x2,y2]=G.nodes[e.j],r=(e.tg==='w'?P.t:tf)/2,dx=x2-x1,dy=y2-y1,L2=dx*dx+dy*dy;
     const i0=Math.max(0,Math.floor((Math.min(x1,x2)-r-o)/res)),i1=Math.min(n-1,Math.ceil((Math.max(x1,x2)+r-o)/res)),j0=Math.max(0,Math.floor((Math.min(y1,y2)-r-o)/res)),j1=Math.min(n-1,Math.ceil((Math.max(y1,y2)+r-o)/res));
@@ -240,7 +250,7 @@ function sizeShape(shape,P,mode,target,aMan){
   let a=aMan,clamp=null;
   let t=P.t,G,m;
   if(mode==='cell'){let tg=target;for(let r=0;r<3;r++){const z=sizeFor(shape,P,tg);a=z.a;clamp=z.clamp||null;G=buildGeom(shape,a,P);m=massRaster(G,P);
-      const est=massOf(shape,a,P);if(Math.abs(m-target)<0.01*target||clamp)break;tg=tg*target/m;}}
+      const est=massOf(shape,a,P);if(Math.abs(m-target)<0.01*target||clamp||!(m>0))break;tg=tg*target/m;}}
   else{G=buildGeom(shape,a,P);m=massRaster(G,P);}
   if(mode!=='off'){let t0=t,m0=m,t1=t*Math.min(1.6,Math.max(0.6,target/m));
     for(let it=0;it<12;it++){const G1=buildGeom(shape,a,{...P,t:t1}),m1=massRaster(G1,{...P,t:t1});G=G1;m=m1;t=t1;
@@ -284,7 +294,7 @@ function bandSolve(B,nf,bw,F){const w=bw+1,x=Float64Array.from(F);
   for(let i=0;i<nf;i++){let s=x[i];for(let k=Math.max(0,i-bw);k<i;k++)s-=B[i*w+(i-k)]*x[k];x[i]=s/B[i*w];}
   for(let i=nf-1;i>=0;i--){let s=x[i];const km=Math.min(nf-1,i+bw);for(let k=i+1;k<=km;k++)s-=B[k*w+(k-i)]*x[k];x[i]=s/B[i*w];}return x;}
 function bandMul(B,nf,bw,x){const w=bw+1,y=new Float64Array(nf);for(let i=0;i<nf;i++){y[i]+=B[i*w]*x[i];for(let k=Math.max(0,i-bw);k<i;k++){const v=B[i*w+(i-k)];y[i]+=v*x[k];y[k]+=v*x[i];}}return y;}
-function analyze(M,P,sign){// sign 1 compression, -1 tension
+function analyze(M,P,sign,opt){// sign 1 compression, -1 tension; opt.R: keep support reactions per snapshot
   const{nodes,els,W}=M,nn=nodes.length,nd=3*nn,dTop=sign===1?-1:1;
   for(const e of els){e.N=0;e.Mi=0;e.Mj=0;e.hi=false;e.hj=false;e.ax=false;}
   const pres=new Map();nodes.forEach(([x,y],i)=>{if(y<0.01){pres.set(3*i,0);pres.set(3*i+1,0);}else if(y>W-0.01){pres.set(3*i,0);pres.set(3*i+1,dTop);}});
@@ -292,7 +302,8 @@ function analyze(M,P,sign){// sign 1 compression, -1 tension
   let bw=0;for(const e of els){e.dofs=[3*e.i,3*e.i+1,3*e.i+2,3*e.j,3*e.j+1,3*e.j+2];const r=e.dofs.map(d=>ridx[d]).filter(v=>v>=0);bw=Math.max(bw,Math.max(...r)-Math.min(...r));}
   const w=bw+1,u=new Float64Array(nd),kr=1e-6*P.E*P.h*P.t**3/12;
   const Npt=e=>P.st*e.A,Npc=e=>P.sc*e.A,Mp=e=>(P.st+P.sc)/2*P.h*e.t*e.t/4;
-  const snaps=[{d:0,F:0,N:els.map(()=>0),Mi:els.map(()=>0),Mj:els.map(()=>0),u:new Float64Array(nd),h:els.map(()=>0)}];
+  const wR=!!(opt&&opt.R),Racc=wR?new Float64Array(nd):null;
+  const snaps=[{d:0,F:0,N:els.map(()=>0),Mi:els.map(()=>0),Mj:els.map(()=>0),u:new Float64Array(nd),h:els.map(()=>0)}];if(wR)snaps[0].R=new Float64Array(nd);
   let dTot=0,FTot=0,k0=0,Fy1=Infinity,Fb0=Infinity,mode='Sınır',U0=null;const events=[];const dmax=0.06*W;let vPrev=null;
   for(let step=0;step<80;step++){
     const B=new Float64Array(nf*w),Gb=new Float64Array(nf*w),F=new Float64Array(nf),E6=[];
@@ -302,9 +313,9 @@ function analyze(M,P,sign){// sign 1 compression, -1 tension
     const bad=bandFactor(B,nf,bw);
     if(bad>=0&&step>0){mode=events.length&&events[events.length-1].type==='Burkulma'?'Burkulma':'Plastik çökme';break;}
     const x=bandSolve(B,nf,bw,F);const du=new Float64Array(nd);for(let d=0;d<nd;d++)du[d]=ridx[d]>=0?x[ridx[d]]:pres.get(d);
-    let kF=0;const inc=[];
+    let kF=0;const inc=[],dR=wR?new Float64Array(nd):null;
     els.forEach((e,q)=>{const k=E6[q],ue=e.dofs.map(d=>du[d]);const fg=k.Kt.map(r=>r.reduce((z,v,m)=>z+v*ue[m],0));
-      [e.i,e.j].forEach((n,m)=>{if(nodes[n][1]>W-0.01)kF+=fg[3*m+1];});
+      [e.i,e.j].forEach((n,m)=>{if(nodes[n][1]>W-0.01)kF+=fg[3*m+1];});if(wR)e.dofs.forEach((d,m)=>{if(ridx[d]<0)dR[d]+=fg[m];});
       const ul=k.RT.map(r=>r.reduce((z,v,m)=>z+v*ue[m],0));const fl=k.kc.map(r=>r.reduce((z,v,m)=>z+v*ul[m],0));
       inc.push({n:fl[3],mi:fl[2],mj:-fl[5],U:0.5*ue.reduce((z,v,m)=>z+v*fg[m],0)});});
     kF=kF*dTop;// positive load in test direction
@@ -329,15 +340,16 @@ function analyze(M,P,sign){// sign 1 compression, -1 tension
       if(!e.hj){const d=hingeD(e.Mj,o.mj);if(d<dmin){dmin=d;ev={q,type:'Plastik mafsal',end:'j'};}}
       if(!e.ax){let d=Infinity,ty='';if(o.n<0&&e.N>-Npc(e)){d=(-Npc(e)-e.N)/o.n;ty='Ezilme';}else if(o.n>0){d=Math.max(0,(Npt(e)-e.N)/o.n);ty='Akma (çekme)';}if(ty==='Akma (çekme)'?d<=dmin*(1+1e-6):d>1e-12&&d<dmin){dmin=d;ev={q,type:ty};}}});
     let dd=Math.min(dmin,db,dmax-dTot),kind=dd===db?'b':dd===dmin?'p':'lim';if(!(dd>0))dd=0;
-    els.forEach((e,q)=>{e.N+=dd*inc[q].n;e.Mi+=dd*inc[q].mi;e.Mj+=dd*inc[q].mj;});for(let d=0;d<nd;d++)u[d]+=dd*du[d];dTot+=dd;FTot+=dd*kF;
+    els.forEach((e,q)=>{e.N+=dd*inc[q].n;e.Mi+=dd*inc[q].mi;e.Mj+=dd*inc[q].mj;});for(let d=0;d<nd;d++)u[d]+=dd*du[d];if(wR)for(let d=0;d<nd;d++)Racc[d]+=dd*dR[d];dTot+=dd;FTot+=dd*kF;
     let label=null;
     if(kind==='p'&&ev){const e=els[ev.q];if(ev.type==='Plastik mafsal'){if(ev.end==='i')e.hi=true;else e.hj=true;}else{e.ax=true;e.hi=true;e.hj=true;}label={type:ev.type,el:ev.q,F:FTot,d:dTot};events.push(label);}
     else if(kind==='b'){label={type:'Burkulma',el:-1,F:FTot,d:dTot};events.push(label);}
-    snaps.push({d:dTot,F:FTot,N:els.map(e=>e.N),Mi:els.map(e=>e.Mi),Mj:els.map(e=>e.Mj),u:Float64Array.from(u),h:els.map(e=>(e.hi?1:0)|(e.hj?2:0)|(e.ax?4:0)),ev:label});
+    snaps.push({d:dTot,F:FTot,N:els.map(e=>e.N),Mi:els.map(e=>e.Mi),Mj:els.map(e=>e.Mj),u:Float64Array.from(u),h:els.map(e=>(e.hi?1:0)|(e.hj?2:0)|(e.ax?4:0)),ev:label});if(wR)snaps.at(-1).R=Float64Array.from(Racc);
     if(kind==='b'){mode='Burkulma';break;}if(label&&label.type==='Akma (çekme)'){mode='Kopma';break;}if(kind==='lim'){mode='Sınır';break;}
   }
   let Fpk=0;for(const s of snaps)Fpk=Math.max(Fpk,s.F);
   return{k0,Fy1,Fb0,Fpk,mode,snaps,events,U0};}
+
 function analyzeForce(M,P,sup,loads){
   const{nodes,els,W}=M,nn=nodes.length,nd=3*nn;
   for(const e of els){e.N=0;e.Mi=0;e.Mj=0;e.hi=false;e.hj=false;e.ax=false;}
@@ -391,7 +403,11 @@ function analyzeForce(M,P,sup,loads){
     if(kind==='b'){mode='Burkulma';break;}if(label&&label.type==='Kopma'){mode='Kopma';break;}if(kind==='lim'){mode='Sınır';break;}
   }
   return{snaps,events,mode,Ly1,Lb0,lamU:lam,applied,sup:[...pres.keys()].filter(d=>d%3===1).map(d=>(d-1)/3)};}
-
+// Rijit plakayla üst kenardan pres (sign 1) ya da çekme (sign -1): alt kenar sabit, üst kenar plakaya bağlı.
+// Deplasman kontrollü analyze() sonucunu kuvvet laboratuvarının biçimine çevirir: lam = F / Ft.
+function analyzePlaten(M,P,sign,Ft){const T=analyze(M,P,sign,{R:true}),f=Ft>0?Ft:1;
+  return{snaps:T.snaps.map(s=>({...s,lam:s.F/f})),events:T.events.map(e=>({...e,type:e.type==='Akma (çekme)'?'Kopma':e.type,lam:e.F/f})),mode:T.mode,Ly1:T.Fy1/f,Lb0:T.Fb0/f,lamU:T.Fpk/f,applied:[],
+    platen:{sign,F:Ft,k0:T.k0,Fy1:T.Fy1,Fpk:T.Fpk,Fb0:T.Fb0,dEnd:T.snaps.at(-1).d}};}
 </script>
 <script>
 {
@@ -402,12 +418,17 @@ const fmt=(v,d=1)=>Number.isFinite(v)?v.toLocaleString('tr-TR',{minimumFractionD
 const STOPS=[[0,[150,168,220]],[0.4,[47,176,111]],[0.7,[242,194,48]],[0.9,[239,108,26]],[1,[196,18,47]]];
 const col=u=>{u=Math.max(0,Math.min(1,u));for(let i=1;i<STOPS.length;i++)if(u<=STOPS[i][0]){const[a0,c0]=STOPS[i-1],[a1,c1]=STOPS[i],f=(u-a0)/(a1-a0);return'rgb('+c0.map((c,k)=>Math.round(c+(c1[k]-c)*f)).join(',')+')';}return'#c4122f';};
 const el=(t,a,p)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);p&&p.appendChild(e);return e;};
-const val=id=>parseFloat($(id).value);
+const parseNum=v=>{v=String(v).replace(/[\s\u00a0]/g,'').replace(',','.');return/^[-+]?(\d+\.?\d*|\.\d+)$/.test(v)?parseFloat(v):NaN;};
+const val=id=>parseNum($(id).value);
+const KG=9.80665,kgTxt=F=>Number.isFinite(F)&&F>0?'≈ '+fmt(F/KG,F/KG<10?1:0)+' kg ağırlık':'';
+const loadType=()=>document.querySelector('input[name=lt]:checked').value;
 const shape=()=>document.querySelector('input[name=sh]:checked').value;
 const tab=()=>document.querySelector('input[name=tab]:checked').value;
 const test=()=>+document.querySelector('input[name=ts]:checked').value;
 let probe=null,view=null,lab=null,tst=null,timer=0,worker=null,job=0,selWall=-1,lastSig='',nextId=1;
 let loads=[{id:nextId++,x:75,y:150,F:1000,ang:270}];
+let plat={press:5000,pull:3000};try{const s=JSON.parse(localStorage.getItem('petek-plat')||'null');if(s&&s.press>0&&s.pull>0)plat=s;}catch(e){}
+const savePlat=()=>{try{localStorage.setItem('petek-plat',JSON.stringify(plat));}catch(e){}};
 try{const s=JSON.parse(localStorage.getItem('petek-loads')||'null');if(Array.isArray(s)&&s.length){loads=s;nextId=Math.max(...s.map(l=>l.id))+1;}}catch(e){}
 const saveLoads=()=>{try{localStorage.setItem('petek-loads',JSON.stringify(loads));}catch(e){}};
 function params(){return{W:val('W'),t:val('t'),tf:val('tf'),h:val('h'),rho:val('rho'),E:val('E'),nu:val('nu'),st:val('st'),sc:val('sc'),rot:$('dir-90').checked,mode:$('mode').value,target:val('mt'),a:val('a')};}
@@ -415,20 +436,20 @@ function startWorker(){const src=$('core').textContent+`
 let ck='',cM=null,cD=null;
 function geo(P,s){const key=JSON.stringify([P.W,P.t,P.tf,P.h,P.rho,P.rot,P.mode,P.target,P.a,s,P.E,P.nu]);if(key===ck)return[cM,cD];const z=sizeShape(s,P,P.mode,P.target,P.a);const PP={...P,t:z.t};const M=prep(z.G,PP);
  const D={a:z.a,t:z.t,mass:z.mass,clamp:z.clamp,nodes:M.nodes,els:M.els.map(e=>({i:e.i,j:e.j,t:e.t,tg:e.tg,c:e.c,s:e.s,A:e.A,I:e.I,par:e.par}))};ck=key;cM=M;cD=D;return[M,D];}
-onmessage=e=>{const m=e.data;if(m.kind==='lab'){const[M,D]=geo(m.P,m.s);const R=analyzeForce(M,{...m.P,t:D.t},m.sup,m.loads);postMessage({id:m.id,kind:'lab',s:m.s,D,R,P:m.P});}
+onmessage=e=>{const m=e.data;if(m.kind==='lab'){const[M,D]=geo(m.P,m.s);const pl=m.load==='press'||m.load==='pull';const R=pl?analyzePlaten(M,{...m.P,t:D.t},m.load==='press'?1:-1,m.F):analyzeForce(M,{...m.P,t:D.t},m.sup,m.loads);postMessage({id:m.id,kind:'lab',s:m.s,D,R,P:m.P,load:pl?m.load:'point',F:pl?m.F:0});}
  else{const out={};for(const s of ['tri','sq','pen','hex']){const z=sizeShape(s,m.P,m.P.mode,m.P.target,m.P.a);const PP={...m.P,t:z.t};const M=prep(z.G,PP);const R=analyze(M,PP,m.P.sign);
   out[s]={a:z.a,t:z.t,mass:z.mass,clamp:z.clamp,nodes:M.nodes,els:M.els.map(e=>({i:e.i,j:e.j,t:e.t,tg:e.tg,c:e.c,s:e.s,A:e.A,par:e.par})),R};postMessage({id:m.id,partial:s});}
   postMessage({id:m.id,kind:'test',out,P:m.P});}};`;
   worker=new Worker(URL.createObjectURL(new Blob([src],{type:'text/javascript'})));
   worker.onmessage=e=>handle(e.data);}
 function handle(m){if(m.id!==job)return;if(m.partial){$('busy').textContent='Hesaplanıyor: '+NAMES[m.partial]+' tamam';return;}$('busy').textContent='';
-    if(m.kind==='lab'){lab=m;renderLab();notify();}else{tst=m;$('slide').value=1000;renderTest();}}
+    if(m.kind==='lab'){lab=m;renderLab();notify();}else{tst=m;$('slide').value=1000;renderTest();}massNote(m);}
 // Sunucu motoru (Render). Ulaşılamazsa ya da uyuyorsa hesap tarayıcıdaki çekirdekte yapılır.
 const API=window.PETEK_API||(/\.onrender\.com$|^localhost$|^127\./.test(location.hostname)?location.origin:'https://petek-motor.onrender.com');
 const srv={s:'waking',ver:null,tries:0,ctl:null};
 const revive=(k,v)=>v&&typeof v==='object'&&!Array.isArray(v)&&typeof v.$n==='string'&&Object.keys(v).length===1?Number(v.$n):v;
 function setEng(s,txt){srv.s=s;const e=$('eng');e.dataset.s=s;e.querySelector('span').textContent=txt||({server:'Motor: sunucu'+(srv.ver?' v'+srv.ver.version:''),waking:'Motor: yerel (sunucu uyanıyor)',local:'Motor: yerel (sunucuya ulaşılamadı)'})[s];}
-async function ping(){try{const c=new AbortController(),t=setTimeout(()=>c.abort(),20000);const r=await fetch(API+'/api/version',{signal:c.signal,cache:'no-store'});clearTimeout(t);if(r.ok){srv.ver=await r.json();setEng('server');return true;}}catch(e){}
+async function ping(){try{const c=new AbortController(),t=setTimeout(()=>c.abort(),20000);const r=await fetch(API+'/api/version',{signal:c.signal,cache:'no-store'});clearTimeout(t);if(r.ok){srv.ver=await r.json();if(!(srv.ver.features||[]).includes('platen')){setEng('local','Motor: yerel (sunucu eski sürümde)');setTimeout(ping,60000);return false;}setEng('server');return true;}}catch(e){}
   srv.tries++;setEng(srv.tries<12?'waking':'local');setTimeout(ping,srv.tries<12?10000:60000);return false;}
 async function remote(msg){if(srv.ctl)srv.ctl.abort();const c=srv.ctl=new AbortController();let t=setTimeout(()=>c.abort(),msg.kind==='lab'?25000:90000);
   try{const r=await fetch(API+'/api/'+msg.kind,{method:'POST',signal:c.signal,headers:{'Content-Type':'application/json',Accept:msg.kind==='test'?'application/x-ndjson':'application/json'},body:JSON.stringify(msg)});
@@ -442,8 +463,9 @@ async function remote(msg){if(srv.ctl)srv.ctl.abort();const c=srv.ctl=new AbortC
       if(done)throw new Error('akış yarıda kesildi');}}
   finally{clearTimeout(t);if(srv.ctl===c)srv.ctl=null;}}
 function local(msg){if(!worker)startWorker();worker.postMessage(msg);}
-function compute(){const P=params();for(const k of['W','t','tf','h','rho','E','st','sc','target'])if(!(P[k]>0))return;
-  job++;const msg=tab()==='lab'?{id:job,kind:'lab',P,s:shape(),sup:$('sup').value,loads:loads.map(l=>({...l}))}:{id:job,kind:'test',P:{...P,sign:test()}};
+function compute(){const bad=checkAll();if(bad){$('busy').textContent=bad;return;}const P=params();
+  const lt=loadType(),pl=lt!=='point';
+  job++;const msg=tab()==='lab'?{id:job,kind:'lab',P,s:shape(),sup:pl?'alt':$('sup').value,loads:pl?[]:loads.map(l=>({...l})),load:lt,F:pl?plat[lt]:0}:{id:job,kind:'test',P:{...P,sign:test()}};
   if(srv.s!=='server'){$('busy').textContent='Hesaplanıyor…';local(msg);return;}
   $('busy').textContent='Sunucuda hesaplanıyor…';
   remote(msg).catch(e=>{if(e.name==='AbortError'&&msg.id!==job)return;if(msg.id!==job)return;srv.tries=0;setEng('local');setTimeout(ping,10000);$('busy').textContent='Hesaplanıyor…';local(msg);});}
@@ -467,18 +489,22 @@ function arrow(svg,x,y,ang,len,cls,lbl,fs){const a=ang*Math.PI/180,dx=Math.cos(a
   el('line',{x1:x0,y1:y0,x2:x-dx*hw*1.2,y2:y-dy*hw*1.2},g);el('polygon',{points:`${x},${y} ${x-dx*hw*1.6-dy*hw*0.7},${y-dy*hw*1.6+dx*hw*0.7} ${x-dx*hw*1.6+dy*hw*0.7},${y-dy*hw*1.6-dx*hw*0.7}`},g);
   if(lbl){const t=el('text',{x:x0-dx*2,y:y0-dy*2+(dy>0.3?-1:dy<-0.3?fs:fs/3),'text-anchor':Math.abs(dx)<0.3?'middle':dx>0?'end':'start','font-size':fs},g);t.textContent=lbl;}return g;}
 function stateLab(){const R=lab.R,S=R.snaps,lamS=Math.min(1,R.lamU);return interp(S,'lam',lamS);}
-function renderLab(){if(!lab)return;const{D,R,P}=lab,W=P.W,pad=Math.max(16,W*0.16),svg=$('pan');base(svg,W,pad);
+function renderLab(){if(!lab)return;const{D,R,P}=lab,W=P.W,pad=Math.max(16,W*0.16),svg=$('pan'),pl=R.platen||null;base(svg,W,pad);
   const st=stateLab(),fin=R.snaps.at(-1);let um=0;for(let i=0;i<st.u.length;i+=3)um=Math.max(um,Math.hypot(st.u[i],st.u[i+1]));const ex=$('def').checked&&um>0?0.035*W/um:0;
   // supports
   const sup=$('sup').value,sg=el('g',{class:'sup'},svg),hs=(x1,y1,x2,y2,nx,ny)=>{el('line',{x1,y1,x2,y2,'stroke-width':1.2},sg);const L=Math.hypot(x2-x1,y2-y1),n=Math.floor(L/6);for(let k=0;k<=n;k++){const px=x1+(x2-x1)*k/n,py=y1+(y2-y1)*k/n;el('line',{x1:px,y1:py,x2:px+nx*4+ny*2,y2:py+ny*4-nx*2,'stroke-width':0.6},sg);}};
-  const o=P.tf/2+1;hs(-4,W+o,W+4,W+o,0,1);if(sup!=='alt')hs(-4,-o,W+4,-o,0,-1);if(sup==='dort'){hs(-o,-4,-o,W+4,-1,0);hs(W+o,-4,W+o,W+4,1,0);}
+  const o=P.tf/2+1;hs(-4,W+o,W+4,W+o,0,1);if(!pl&&sup!=='alt')hs(-4,-o,W+4,-o,0,-1);if(!pl&&sup==='dort'){hs(-o,-4,-o,W+4,-1,0);hs(W+o,-4,W+o,W+4,1,0);}
   const{r,X,Y}=walls(svg,D,st,P,ex,{sel:selWall});view={X,Y};
   // reactions
   if(st.R){let rm=0;const rs=[];for(let n=0;n<D.nodes.length;n++){const fx=st.R[3*n],fy=st.R[3*n+1],m=Math.hypot(fx,fy);if(m>0){rs.push([n,fx,fy,m]);rm=Math.max(rm,m);}}
-    rs.forEach(([n,fx,fy,m])=>{if(m<0.08*rm)return;const ang=Math.atan2(fy,fx)*180/Math.PI;arrow(svg,X(n),Y(n),ang,4+10*m/rm,'rea');});}
+    rs.forEach(([n,fx,fy,m])=>{if(m<0.08*rm||(pl&&D.nodes[n][1]>W-0.01))return;const ang=Math.atan2(fy,fx)*180/Math.PI;arrow(svg,X(n),Y(n),ang,4+10*m/rm,'rea');});}
   // loads
-  const fs=Math.max(4.5,W*0.034);R.applied.forEach(a=>{const L=loads.find(l=>l.id===a.id);const idx=loads.indexOf(L)+1;arrow(svg,X(a.node),Y(a.node),a.ang,W*0.17,'ld','K'+idx+' · '+fmt(a.F,0)+' N',fs);el('circle',{cx:X(a.node),cy:Y(a.node),r:1.8,fill:'#1240e0'},svg);});
-  if(R.lamU<1){const t=el('text',{x:W/2,y:-pad*0.55,'text-anchor':'middle','font-size':fs*1.2,fill:'#c4122f','font-weight':700},svg);t.textContent='Panel bu yükü taşıyamıyor';}
+  const fs=Math.max(4.5,W*0.034);
+  if(pl){let uy=0,nt=0;D.nodes.forEach(([x,y],i)=>{if(y>W-0.01){uy+=st.u[3*i+1];nt++;}});const yp=-(nt?ex*uy/nt:0)-P.tf/2-1,ph=5;
+    el('rect',{x:-pad*0.4,y:yp-ph,width:W+pad*0.8,height:ph,class:'plat'},svg);
+    for(let k=1;k<=3;k++){if(pl.sign===1)arrow(svg,W*k/4,yp-ph,270,W*0.11,'ld',k===2?fmt(pl.F,0)+' N':'',fs);else arrow(svg,W*k/4,yp-ph-W*0.11,90,W*0.11,'ld',k===2?fmt(pl.F,0)+' N':'',fs);}}
+  R.applied.forEach(a=>{const L=loads.find(l=>l.id===a.id);const idx=loads.indexOf(L)+1;arrow(svg,X(a.node),Y(a.node),a.ang,W*0.17,'ld','K'+idx+' · '+fmt(a.F,0)+' N',fs);el('circle',{cx:X(a.node),cy:Y(a.node),r:1.8,fill:'#1240e0'},svg);});
+  if(R.lamU<1){const t=el('text',{x:W/2,y:pl?W+pad*0.55:-pad*0.55,'text-anchor':'middle','font-size':fs*1.2,fill:'#c4122f','font-weight':700},svg);t.textContent='Panel bu yükü taşıyamıyor';}
   let pv=null;if(probe&&probe.q<D.els.length){const q=probe.q,e=D.els[q],xi=probe.xi,[x1,y1]=D.nodes[e.i],[x2,y2]=D.nodes[e.j],L=Math.hypot(x2-x1,y2-y1)||1;
     const N=st.N[q],Mi=st.Mi[q],Mj=st.Mj[q],M=-Mi*(1-xi)+Mj*xi,V=(Mi+Mj)/L,c=e.t/2,sN=N/e.A,sB=Math.abs(M)*c/e.I,Np=(N>=0?P.st:P.sc)*e.A,Mp=(P.st+P.sc)/2*P.h*e.t*e.t/4;
     const ux=st.u[3*e.i]*(1-xi)+st.u[3*e.j]*xi,uy=st.u[3*e.i+1]*(1-xi)+st.u[3*e.j+1]*xi,hz=(st.h[q]&4)?'Kırık':(xi<0.15&&st.h[q]&1)||(xi>0.85&&st.h[q]&2)?'Plastik mafsal':'';
@@ -491,20 +517,14 @@ function renderLab(){if(!lab)return;const{D,R,P}=lab,W=P.W,pad=Math.max(16,W*0.1
     const sm=Math.abs(pv.sT)>=Math.abs(pv.sC)?pv.sT:pv.sC;
     [[`σ ${fmt(Math.abs(sm),1)} MPa ${sm>=0?'çekme':'basma'}`,1],[`N ${fmt(Math.abs(N),0)} N · M ${fmt(Math.abs(M)/1000,2)} N·m`,0],[`Kullanım %${fmt(Math.min(pv.u,1)*100,0)}${hz?' · '+hz:''}`,0]].forEach(([t,b],k)=>{const tt=el('text',{x:bx+fs2*0.5,y:by+fs2*(1.15+k*1.2),'font-size':fs2*(b?1:0.86),fill:'#fff','font-weight':b?700:400},g);tt.textContent=t;});}
   // KPIs
-  const Ft=R.applied.reduce((z,a)=>z+a.F,0),mx=Math.max(0,...r),cap=R.lamU*Ft;
+  const Ft=pl?pl.F:R.applied.reduce((z,a)=>z+a.F,0),mx=Math.max(0,...r),cap=R.lamU*Ft,ge=R.mode==='Sınır'?'≥ ':'';
   const lvl=R.lamU<1?'bad':R.Ly1<1?'warn':'ok';$('led').className='led '+lvl;
-  $('stat').textContent=!R.applied.length?'Kuvvet yok. Panele dokunarak kuvvet ekle.':lvl==='bad'?`Kırılma: panel ${fmt(cap,0)} N'da ${R.mode.toLowerCase()} ile yük taşıyamaz hale geliyor.`:lvl==='warn'?`Çatlama riski: ${fmt(R.Ly1*Ft,0)} N'dan sonra akma başladı, panel ayakta.`:`Güvenli: en zorlanan duvar %${fmt(Math.min(mx,1)*100,0)}.`;
-  const k=[[fmt(Ft,0)+' N','Uygulanan toplam'],[fmt(cap,0)+' N','Taşıma kapasitesi'],[fmt(R.lamU,2),'Güvenlik katsayısı'],[fmt(R.Ly1*Ft,0)+' N','İlk akma']];
+  $('stat').textContent=!(Ft>0)?'Kuvvet yok. Panele dokunarak kuvvet ekle.':lvl==='bad'?`Kırılma: panel ${fmt(cap,0)} N'da ${how(R.mode)} yük taşıyamaz hale geliyor.`:lvl==='warn'?`Çatlama riski: ${fmt(R.Ly1*Ft,0)} N'dan sonra akma başladı, panel ayakta.`:`Güvenli: en zorlanan duvar %${fmt(Math.min(mx,1)*100,0)}.`;
+  const k=[[fmt(Ft,0)+' N',pl?(pl.sign===1?'Pres kuvveti':'Çekme kuvveti'):'Uygulanan toplam'],[ge+fmt(cap,0)+' N','Taşıma kapasitesi'],[ge+fmt(R.lamU,2),'Güvenlik katsayısı'],[fmt(R.Ly1*Ft,0)+' N','İlk akma']];
   $('lkpi').innerHTML=k.map(([b,s],i)=>`<div class="kpi${i===2&&R.lamU<1?' bad':''}"><b>${b}</b><span>${s}</span></div>`).join('');
   $('spec').textContent=`${NAMES[shape()]} · ${fmt(W,0)}×${fmt(W,0)}×${fmt(P.h,0)} mm · ${fmt(D.mass,1)} g · hücre ${fmt(D.a,1)} mm · duvar ${fmt(D.t,2)} mm`;
   // loads list
-  const ll=$('loads');ll.textContent='';loads.forEach((l,i)=>{const a=R.applied.find(x=>x.id===l.id);const row=document.createElement('div');row.className='lrow';
-    row.innerHTML=`<b>K${i+1}</b><span class="pos"></span><label><span class="sr">Kuvvet K${i+1} (N)</span><input type="number" min="0" step="50" value="${l.F}" id="lf${l.id}"></label><select id="la${l.id}" aria-label="Yön K${i+1}"><option value="270">Aşağı</option><option value="90">Yukarı</option><option value="0">Sağa</option><option value="180">Sola</option><option value="225">Sol-aşağı</option><option value="315">Sağ-aşağı</option></select><button type="button" class="x" aria-label="K${i+1} kuvvetini sil">Sil</button>`;
-    row.querySelector('.pos').textContent=a?`x ${fmt(a.x,0)}, y ${fmt(a.y,0)}`:'sabit kenarda, etkisiz';
-    const sel=row.querySelector('select');if(![...sel.options].some(o=>+o.value===l.ang)){const o=document.createElement('option');o.value=l.ang;o.textContent=l.ang+'°';sel.appendChild(o);}sel.value=String(l.ang);
-    row.querySelector('input').addEventListener('input',e=>{const v=parseFloat(e.target.value);if(v>=0){l.F=v;saveLoads();later(500);}});
-    sel.addEventListener('change',()=>{l.ang=+sel.value;saveLoads();later(100);});
-    row.querySelector('.x').addEventListener('click',()=>{loads=loads.filter(z=>z!==l);saveLoads();later(50);renderLab();});ll.appendChild(row);});
+  if(!pl)renderLoads(R);
   // wall table (parents)
   const par=new Map();D.els.forEach((e,q)=>{const p=par.get(e.par)||{q:[],e};p.q.push(q);par.set(e.par,p);});
   const rows=[...par].map(([p,o])=>{let N=0,M=0,u=0,h=0;o.q.forEach(q=>{if(Math.abs(st.N[q])>Math.abs(N))N=st.N[q];M=Math.max(M,Math.abs(st.Mi[q]),Math.abs(st.Mj[q]));u=Math.max(u,r[q]);h|=st.h[q];});
@@ -527,20 +547,20 @@ function renderLab(){if(!lab)return;const{D,R,P}=lab,W=P.W,pad=Math.max(16,W*0.1
   $('edges').innerHTML=[['B','Alt kenar'],['T','Üst kenar'],['L','Sol kenar'],['R','Sağ kenar']].filter(([k])=>Math.hypot(...ed[k])>0.5).map(([k,n])=>{const m=Math.hypot(...ed[k]);return`<div class="r"><span>${n}</span><div class="t"><div class="f" style="width:${(m/tot*100).toFixed(1)}%"></div></div><span>${fmt(m,0)} N</span></div>`;}).join('')||'<p class="hint">Tepki yok.</p>';
   // events
   const ev=$('lev');ev.innerHTML='<thead><tr><th>Yük</th><th>Olay</th><th>Duvar</th><th>Konum</th></tr></thead>';const b2=document.createElement('tbody');ev.appendChild(b2);
-  [{lam:R.Ly1,type:'İlk akma',el:null},...R.events].filter(x=>Number.isFinite(x.lam)).slice(0,10).forEach(x=>{const tr=b2.insertRow();let w='Panel geneli',kk='';
+  const evs=[{lam:R.Ly1,type:'İlk akma',el:null},...R.events].filter(x=>Number.isFinite(x.lam));(evs.length>10?[...evs.slice(0,9),evs.at(-1)]:evs).forEach(x=>{const tr=b2.insertRow();let w='Panel geneli',kk='';
     if(x.el!=null&&x.el>=0){const e=D.els[x.el];w=nm(e);kk=fmt((D.nodes[e.i][0]+D.nodes[e.j][0])/2,0)+', '+fmt((D.nodes[e.i][1]+D.nodes[e.j][1])/2,0);}else if(x.type==='İlk akma'){w='';}
     [fmt(x.lam*Ft,0)+' N',x.type,w,kk].forEach(c=>{tr.insertCell().textContent=c;});if(x.lam>1)tr.className='later';});
 }
-function notify(){if(!lab||!lab.R.applied.length)return;const{R,D}=lab,Ft=R.applied.reduce((z,a)=>z+a.F,0);const sig=[R.mode,R.lamU.toFixed(3),R.Ly1.toFixed(3),Ft].join('|');if(sig===lastSig)return;lastSig=sig;
+function notify(){if(!lab)return;const{R,D}=lab,Ft=R.platen?R.platen.F:R.applied.reduce((z,a)=>z+a.F,0);if(!(Ft>0))return;const sig=[lab.load,R.mode,R.lamU.toFixed(3),R.Ly1.toFixed(3),Ft].join('|');if(sig===lastSig)return;lastSig=sig;
   const first=R.events.find(e=>e.el>=0),where=first?`${nm(D.els[first.el])} (x ${fmt((D.nodes[D.els[first.el].i][0]+D.nodes[D.els[first.el].j][0])/2,0)}, y ${fmt((D.nodes[D.els[first.el].i][1]+D.nodes[D.els[first.el].j][1])/2,0)} mm)`:'';
-  if(R.lamU<1)toast('bad','Kırılma',`Panel ${fmt(R.lamU*Ft,0)} N'da ${R.mode.toLowerCase()} ile yük taşıyamaz hale geliyor. Uyguladığın ${fmt(Ft,0)} N bunun üstünde.${where?' İlk hasar: '+where+'.':''}`);
+  if(R.lamU<1)toast('bad','Kırılma',`Panel ${fmt(R.lamU*Ft,0)} N'da ${how(R.mode)} yük taşıyamaz hale geliyor. Uyguladığın ${fmt(Ft,0)} N bunun üstünde.${where?' İlk hasar: '+where+'.':''}`);
   else if(R.Ly1<1)toast('warn','Çatlama riski',`${fmt(R.Ly1*Ft,0)} N'dan sonra duvarda akma başlıyor. Panel ${fmt(R.lamU*Ft,0)} N'a kadar ayakta kalıyor.`);
-  else toast('ok','Güvenli',`Panel bu yükü rahat taşıyor. Kapasite yaklaşık ${fmt(R.lamU*Ft,0)} N.`);}
+  else toast('ok','Güvenli',`Panel bu yükü rahat taşıyor. Kapasite ${R.mode==='Sınır'?'en az':'yaklaşık'} ${fmt(R.lamU*Ft,0)} N.`);}
 function toast(kind,title,msg){const box=$('toasts'),t=document.createElement('div');t.className='toast '+kind;t.setAttribute('role','status');const b=document.createElement('b');b.textContent=title;const p=document.createElement('p');p.textContent=msg;const x=document.createElement('button');x.type='button';x.textContent='Kapat';x.onclick=()=>t.remove();t.append(b,p,x);box.prepend(t);while(box.children.length>3)box.lastChild.remove();setTimeout(()=>t.remove(),9000);}
 // clicks on panel
 $('pan').addEventListener('click',ev=>{if(tab()!=='lab'||!lab)return;const svg=$('pan'),pt=svg.createSVGPoint();pt.x=ev.clientX;pt.y=ev.clientY;const p=pt.matrixTransform(svg.getScreenCTM().inverse()),W=lab.P.W,x=p.x,y=W-p.y,D=lab.D;
-  if(document.querySelector('input[name=tool]:checked').value==='add'){let bi=-1,bd=1e9;const sup=$('sup').value;D.nodes.forEach(([nx,ny],i)=>{const fixed=ny<0.01||(sup!=='alt'&&ny>W-0.01)||(sup==='dort'&&(nx<0.01||nx>W-0.01));if(fixed)return;const d=Math.hypot(nx-x,ny-y);if(d<bd){bd=d;bi=i;}});
-    if(bi<0||bd>W*0.06)return;const[nx,ny]=D.nodes[bi];const ex=loads.find(l=>Math.hypot(l.x-nx,l.y-ny)<0.5);if(ex){ex.F+=val('nf');}else loads.push({id:nextId++,x:nx,y:ny,F:val('nf')||500,ang:+$('nd').value});saveLoads();later(50);}
+  if(loadType()==='point'&&document.querySelector('input[name=tool]:checked').value==='add'){let bi=-1,bd=1e9;const sup=$('sup').value;D.nodes.forEach(([nx,ny],i)=>{const fixed=ny<0.01||(sup!=='alt'&&ny>W-0.01)||(sup==='dort'&&(nx<0.01||nx>W-0.01));if(fixed)return;const d=Math.hypot(nx-x,ny-y);if(d<bd){bd=d;bi=i;}});
+    if(bi<0||bd>W*0.06)return;const[nx,ny]=D.nodes[bi];const ex=loads.find(l=>Math.hypot(l.x-nx,l.y-ny)<0.5);if(ex){ex.F+=val('nf');}else loads.push({id:nextId++,x:nx,y:ny,F:val('nf')>0?val('nf'):500,ang:+$('nd').value});saveLoads();later(50);}
   else{if(!view)return;const{X,Y}=view;let bq=-1,bt=0,bd=1e9;D.els.forEach((e,q)=>{const x1=X(e.i),y1=Y(e.i),dx=X(e.j)-x1,dy=Y(e.j)-y1;let t=((p.x-x1)*dx+(p.y-y1)*dy)/(dx*dx+dy*dy||1);t=Math.max(0,Math.min(1,t));const d=Math.hypot(p.x-x1-t*dx,p.y-y1-t*dy);if(d<bd){bd=d;bq=q;bt=t;}});
     if(bq>=0&&bd<W*0.05){probe={q:bq,xi:bt};selWall=D.els[bq].par;renderLab();$('wcard').scrollIntoView({block:'nearest',behavior:'smooth'});}}});
 $('clr').addEventListener('click',()=>{loads=[];saveLoads();later(50);});
@@ -578,7 +598,44 @@ const syncTab=()=>{const l=tab()==='lab';document.body.dataset.tab=l?'lab':'test
 $('mat').addEventListener('change',()=>{const m=MATS[$('mat').value];['E','nu','st','sc','rho'].forEach((id,i)=>{$(id).value=m[i];});later();});
 const syncMode=()=>{$('rowA').hidden=$('mode').value==='cell';$('rowM').hidden=$('mode').value==='off';};
 $('mode').addEventListener('change',()=>{syncMode();later();});
-for(const id of['W','t','tf','h','mt','a','E','nu','st','sc','rho'])$(id).addEventListener('input',()=>later());
+const how=m=>({'Çökme':'mekanizmaya dönüp çökerek','Plastik çökme':'plastik çökmeyle','Burkulma':'burkularak','Kopma':'bir duvarı koparak','Sınır':'çok büyük şekil değiştirerek'})[m]||m.toLowerCase()+' ile';
+function renderLoads(R){const ll=$('loads'),ids=loads.map(l=>String(l.id)).join(',');
+  if(ll.dataset.ids!==ids){ll.dataset.ids=ids;ll.textContent='';loads.forEach((l,i)=>{const row=document.createElement('div');row.className='lrow';row.dataset.id=l.id;
+    row.innerHTML=`<b>K${i+1}</b><span class="pos"></span><label><span class="sr">Kuvvet K${i+1} (N)</span><input type="text" inputmode="decimal" class="num" autocomplete="off" enterkeyhint="done" value="${l.F}" id="lf${l.id}"></label><select id="la${l.id}" aria-label="Yön K${i+1}"><option value="270">Aşağı</option><option value="90">Yukarı</option><option value="0">Sağa</option><option value="180">Sola</option><option value="225">Sol-aşağı</option><option value="315">Sağ-aşağı</option></select><button type="button" class="x" aria-label="K${i+1} kuvvetini sil">Sil</button>`;
+    const sel=row.querySelector('select');if(![...sel.options].some(o=>+o.value===l.ang)){const o=document.createElement('option');o.value=l.ang;o.textContent=l.ang+'°';sel.appendChild(o);}sel.value=String(l.ang);
+    const inp=row.querySelector('input');inp.addEventListener('input',()=>{const v=parseNum(inp.value);const ok=v>0&&v<=1e7;inp.setAttribute('aria-invalid',ok||inp.value.trim()===''?'false':'true');if(ok){l.F=v;saveLoads();row.querySelector('.pos').dataset.kg=kgTxt(v);posTxt(row,l);later(600);}});
+    inp.addEventListener('change',()=>{const v=parseNum(inp.value);if(!(v>0&&v<=1e7)){inp.value=String(l.F);inp.setAttribute('aria-invalid','false');}});
+    sel.addEventListener('change',()=>{l.ang=+sel.value;saveLoads();later(100);});
+    row.querySelector('.x').addEventListener('click',()=>{loads=loads.filter(z=>z!==l);saveLoads();later(50);renderLab();});ll.appendChild(row);});}
+  [...ll.children].forEach(row=>{const l=loads.find(z=>String(z.id)===row.dataset.id);if(!l)return;const a=R.applied.find(x=>x.id===l.id);row._a=a;posTxt(row,l);
+    const inp=row.querySelector('input');if(document.activeElement!==inp&&parseNum(inp.value)!==l.F)inp.value=String(l.F);});}
+function posTxt(row,l){const a=row._a;row.querySelector('.pos').textContent=(a?`x ${fmt(a.x,0)}, y ${fmt(a.y,0)}`:'sabit kenarda, etkisiz')+' · '+kgTxt(l.F);}
+// gramaj: bu panelde ulaşılabilen aralık (alt: çerçeve + ince duvar, üst: neredeyse dolu plaka)
+function gRange(){const W=val('W'),tf=val('tf'),h=val('h'),rho=val('rho');if(!(W>0&&tf>0&&h>0&&rho>0))return null;const fr=4*W*tf*h*rho/1000,so=(W+tf)**2*h*rho/1000;return[Math.ceil(fr*1.15),Math.max(Math.ceil(fr*1.15)+5,Math.floor(so*0.78))];}
+const LBL={mt:'Gramaj',a:'Hücre kenarı',W:'Panel kenarı',t:'Duvar kalınlığı',tf:'Çerçeve kalınlığı',h:'Yükseklik',E:'Elastisite modülü',nu:'Poisson oranı',st:'Çekme dayanımı',sc:'Basma dayanımı',rho:'Yoğunluk',pf:'Toplam kuvvet'};
+const UNIT={mt:'g',a:'mm',W:'mm',t:'mm',tf:'mm',h:'mm',E:'MPa',nu:'',st:'MPa',sc:'MPa',rho:'g/cm³',pf:'N'};
+function lim(id){if(id==='mt'){const r=gRange();return r||[1,1e5];}const e=$(id);return[parseFloat(e.getAttribute('min')),parseFloat(e.getAttribute('max'))];}
+function check(id){const e=$(id),raw=e.value.trim(),v=parseNum(raw),[lo,hi]=lim(id);let err='';
+  if(raw==='')err=`${LBL[id]} boş.`;else if(!Number.isFinite(v))err=`${LBL[id]}: “${raw}” sayı değil. Ondalık için virgül ya da nokta kullan.`;
+  else if(v<lo||v>hi)err=`${LBL[id]} ${fmt(lo,lo%1?2:0)}–${fmt(hi,hi%1?2:0)} ${UNIT[id]} arasında olmalı.`;
+  e.setAttribute('aria-invalid',err?'true':'false');return err;}
+const NUMS=['mt','a','W','t','tf','h','E','nu','st','sc','rho'];
+function checkAll(){const ids=NUMS.filter(id=>!(id==='a'&&$('mode').value==='cell')&&!(id==='mt'&&$('mode').value==='off'));if(tab()==='lab'&&loadType()!=='point')ids.push('pf');
+  let first='';for(const id of ids){const e=check(id);if(id==='mt'){$('mtMsg').textContent=e;$('mtMsg').className='msg'+(e?' err':'');}if(e&&!first)first=e;}return first;}
+function showRange(){const r=gRange();$('mtR').textContent=r?`(${r[0]}–${r[1]} g)`:'';}
+function massNote(m){if(!m||m.partial||$('mode').value==='off'||$('mt').getAttribute('aria-invalid')==='true')return;const P=m.P,tg=P.target,list=m.kind==='lab'?[[m.s,m.D]]:ORDER.map(s=>[s,m.out[s]]);
+  const off=list.filter(([s,D])=>Math.abs(D.mass-tg)>Math.max(0.5,0.01*tg));const el2=$('mtMsg');
+  if(off.length){el2.className='msg warn';el2.textContent=off.map(([s,D])=>`${NAMES[s]} en fazla ${fmt(D.mass,1)} g`).join(', ')+` olabiliyor; ${fmt(tg,0)} g'a ulaşılamadı.`;}else if(el2.className!=='msg err'){el2.className='msg';el2.textContent='';}}
+function syncLoad(){const lt=loadType();document.body.dataset.load=lt;if(lt!=='point'){$('pf').value=String(plat[lt]);$('pf').setAttribute('aria-invalid','false');$('pkg').textContent=kgTxt(plat[lt]);
+  $('pH').textContent=lt==='press'?'Pres kuvveti':'Çekme kuvveti';$('pDesc').textContent=lt==='press'?'Üst kenar rijit bir plakayla aşağı bastırılır, alt kenar tezgâha sabit. Kuvvet bütün üst kenara yayılır.':'Üst kenar bir çeneyle tutulup yukarı çekilir, alt kenar sabit. Bir duvar boydan boya akınca panel kopar.';}}
+for(const id of NUMS){const e=$(id);e.addEventListener('input',()=>{if(['W','tf','h','rho'].includes(id))showRange();const er=checkAll();if(!er)later(id==='mt'?700:500);else{clearTimeout(timer);$('busy').textContent=$('mt').getAttribute('aria-invalid')==='true'?'':er;}});e.addEventListener('change',()=>{if(!checkAll())later(0);});}
+$('pf').addEventListener('input',()=>{const v=val('pf'),err=check('pf');$('pkg').textContent=err?err:kgTxt(v);$('pkg').className='kg'+(err?' msg err':'');if(!err){plat[loadType()]=v;savePlat();later(600);}});
+$('nf').addEventListener('input',()=>{$('nfkg').textContent=kgTxt(val('nf'));});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches&&e.target.matches('input.num'))e.target.blur();});
+document.querySelectorAll('.stp').forEach(b=>b.addEventListener('click',()=>{const id=b.dataset.for,d=+b.dataset.d,e=$(id),[lo,hi]=lim(id);let v=parseNum(e.value);if(!Number.isFinite(v))v=d>0?lo:hi;
+  v=Math.round((v+d)/Math.abs(d))*Math.abs(d);v=Math.min(hi,Math.max(lo,v));e.value=String(v);e.dispatchEvent(new Event('input',{bubbles:true}));}));
+for(const id of['lt-point','lt-press','lt-pull'])$(id).addEventListener('change',()=>{selWall=-1;probe=null;lastSig='';syncLoad();later(50);});
+$('nfkg').textContent=kgTxt(val('nf'));showRange();syncLoad();
 for(const id of['dir-0','dir-90','ts-c','ts-t','sup'])$(id).addEventListener('change',()=>{selWall=-1;probe=null;later(50);});
 for(const id of['sh-tri','sh-sq','sh-pen','sh-hex'])$(id).addEventListener('change',()=>{selWall=-1;probe=null;if(tab()==='test'&&tst)renderTest();else later(50);});
 for(const id of['tab-lab','tab-test'])$(id).addEventListener('change',syncTab);

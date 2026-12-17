@@ -15,7 +15,7 @@ const PKG = require('../package.json');
 // Çekirdeği tarayıcıdaki Web Worker'ın gördüğü gibi tek bir betik olarak çalıştırır.
 function loadCore(src = CORE_SRC) {
   const ctx = vm.createContext({ Math, console });
-  vm.runInContext(src + '\n;globalThis.__api={SHAPES,latticeSegs,clip,clippedLattice,massOf,sizeFor,buildGeom,massRaster,sizeShape,prep,elK,bandFactor,bandSolve,bandMul,analyze,analyzeForce};', ctx, { filename: 'core.js' });
+  vm.runInContext(src + '\n;globalThis.__api={SHAPES,latticeSegs,clip,clippedLattice,massOf,sizeFor,buildGeom,massRaster,sizeShape,prep,elK,bandFactor,bandSolve,bandMul,analyze,analyzeForce,analyzePlaten};', ctx, { filename: 'core.js' });
   return ctx.__api;
 }
 
@@ -71,20 +71,22 @@ function createEngine(core = loadCore()) {
   // Kuvvet laboratuvarı: tek şekil, noktasal yükler, yük kontrollü elastoplastik analiz.
   function lab(input) {
     const P0 = V.params(input && input.P);
-    const s = V.shape(input.s), sup = V.support(input.sup), loads = V.loads(input.loads, P0.W);
+    const s = V.shape(input.s), load = V.loadKind(input.load);
+    const platen = load !== 'point';
+    const sup = platen ? 'alt' : V.support(input.sup), loads = platen ? [] : V.loads(input.loads, P0.W), F = platen ? V.force(input.F) : 0;
     const P = P0;
     const t0 = now();
     const g = geo(P0, s);
     const t1 = now();
-    const R = core.analyzeForce(g.M, { ...P, t: g.D.t }, sup, loads);
+    const R = platen ? core.analyzePlaten(g.M, { ...P, t: g.D.t }, load === 'press' ? 1 : -1, F) : core.analyzeForce(g.M, { ...P, t: g.D.t }, sup, loads);
     const t2 = now();
     const entry = push({
-      id: crypto.randomUUID(), kind: 'lab', at: new Date().toISOString(), shape: s, support: sup, loads: loads.length,
-      nodes: g.M.nodes.length, elements: g.M.els.length, ...systemSize(g.M, supportFixed(g.M, sup)),
+      id: crypto.randomUUID(), kind: 'lab', at: new Date().toISOString(), shape: s, load, support: platen ? 'plaka' : sup, loads: platen ? 0 : loads.length, F: platen ? F : undefined,
+      nodes: g.M.nodes.length, elements: g.M.els.length, ...systemSize(g.M, platen ? testFixed(g.M) : supportFixed(g.M, sup)),
       steps: R.snaps.length - 1, events: R.events.length, mode: R.mode, lambdaU: R.lamU,
       geometryCached: g.cached, ms: { geometry: +(g.ms).toFixed(1), solve: +(t2 - t1).toFixed(1), total: +(t2 - t0).toFixed(1) },
     });
-    return { result: { kind: 'lab', s, D: g.D, R, P }, log: entry };
+    return { result: { kind: 'lab', s, D: g.D, R, P, load, F }, log: entry };
   }
 
   // Standart test: dört şekil, deplasman kontrollü basma/çekme testi. onPartial(shape) ilerleme bildirir.
@@ -121,6 +123,6 @@ function pack(v) {
 }
 const revive = (k, v) => (v && typeof v === 'object' && !Array.isArray(v) && Object.keys(v).length === 1 && typeof v.$n === 'string') ? Number(v.$n) : v;
 
-const VERSION = { name: PKG.name, version: PKG.version, core: CORE_HASH, coreFiles: CORE_FILES, node: process.version };
+const VERSION = { name: PKG.name, version: PKG.version, core: CORE_HASH, features: ['platen', 'geom-snap', 'tension-break'], coreFiles: CORE_FILES, node: process.version };
 
 module.exports = { createEngine, loadCore, pack, revive, VERSION, CORE_SRC, InputError: V.InputError };
