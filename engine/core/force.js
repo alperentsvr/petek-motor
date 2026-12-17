@@ -39,7 +39,7 @@ function analyzeForce(M,P,sup,loads){
           for(const r of roots)if(r>1e-12&&s*(Mv+r*m)>=0&&((e.N+r*o.n)>=0)===ten&&r<best)best=r;}return best;};
       if(!e.hi){const d=hingeD(e.Mi,o.mi);if(d<dmin){dmin=d;ev={q,type:'Plastik mafsal',end:'i'};}}
       if(!e.hj){const d=hingeD(e.Mj,o.mj);if(d<dmin){dmin=d;ev={q,type:'Plastik mafsal',end:'j'};}}
-      if(!e.ax){let d=Infinity,ty='';if(o.n<0&&e.N>-Npc(e)){d=(-Npc(e)-e.N)/o.n;ty='Ezilme';}else if(o.n>0&&e.N<Npt(e)){d=(Npt(e)-e.N)/o.n;ty='Kopma';}if(d>1e-12&&d<dmin){dmin=d;ev={q,type:ty};}}});
+      if(!e.ax){let d=Infinity,ty='';if(o.n<0&&e.N>-Npc(e)){d=(-Npc(e)-e.N)/o.n;ty='Ezilme';}else if(o.n>0){d=Math.max(0,(Npt(e)-e.N)/o.n);ty='Kopma';}if(ty==='Kopma'?d<=dmin*(1+1e-6):d>1e-12&&d<dmin){dmin=d;ev={q,type:ty};}}});
     // stop at lam=1 as a snapshot, then continue to capacity
     const toOne=lam<1-1e-12?1-lam:Infinity;
     let dd=Math.min(dmin,db,toOne,80-lam),kind=dd===db?'b':dd===toOne?'one':dd===dmin?'p':'lim';if(!(dd>0))dd=0;

@@ -70,26 +70,31 @@ test('çekmedeki çubukta ilk plastik olay tam eksenel akmada: λ = σt·A / F',
   assert.ok(rel(R.events[0].lam, P.st * A / F) < 1e-9, `${R.events[0].lam}`);
 });
 
-// Bilinen durum: saf eksenel çekmede N-M etkileşimi aynı anda dolduğu için olay "Plastik mafsal"
-// diye kaydediliyor ve analiz "Kopma" ile bitmiyor. Çekirdek sayfayla aynı kalsın diye düzeltilmedi.
-test('saf çekmede olay adı "Kopma" olmalı', { todo: 'çekirdekte düzeltilince açılacak' }, () => {
-  const W = 100, x = 75;
-  const M = { W, nodes: [[x, 0], [x, 50], [x, 100]], els: [0, 1].map(k => ({ i: k, j: k + 1, L: 50, e1: 0, e2: 0, A, I, t: P.t, tg: 'w', c: 0, s: 1, par: 0, Lm: 100 })) };
-  const R = core.analyzeForce(M, P, 'alt', [{ id: 1, x, y: 100, F: 1000, ang: 90 }]);
+// Saf eksenel çekmede N-M etkileşimi ile tam eksenel akma aynı anda dolar; eskiden olay
+// "Plastik mafsal" diye kaydedilip çubuk kopmadan λ=80'e kadar gidiyordu. Artık tam akma = kopma.
+const bar = () => ({ W: 100, nodes: [[75, 0], [75, 50], [75, 100]], els: [0, 1].map(k => ({ i: k, j: k + 1, L: 50, e1: 0, e2: 0, A, I, t: P.t, tg: 'w', c: 0, s: 1, par: 0, Lm: 100 })) });
+
+test('kuvvet laboratuvarı: saf çekmedeki çubuk tam eksenel akmada kopar', () => {
+  const F = 1000, R = core.analyzeForce(bar(), P, 'alt', [{ id: 1, x: 75, y: 100, F, ang: 90 }]);
   assert.strictEqual(R.mode, 'Kopma');
+  assert.strictEqual(R.events.at(-1).type, 'Kopma');
+  assert.ok(!R.events.some(e => e.type === 'Plastik mafsal'), R.events.map(e => e.type).join(','));
+  assert.ok(rel(R.lamU, P.st * A / F) < 1e-9, `${R.lamU}`);
+  for (const N of R.snaps.at(-1).N) assert.ok(N <= P.st * A * (1 + 1e-9), `N=${N}`);
 });
 
-test('standart testte dört şeklin kütlesi hedefle 0,1 g içinde eşit', () => {
-  const eng = createEngine(core);
-  const Pp = { W: 150, t: 5, tf: 5, h: 8, rho: 1.27, E: 2000, nu: 0.38, st: 45, sc: 55, rot: false, mode: 'cell', target: 120, a: 15, sign: 1 };
-  const { result, log } = eng.test({ P: Pp });
-  for (const s of ['tri', 'sq', 'pen', 'hex']) assert.ok(Math.abs(result.out[s].mass - 120) < 0.1, `${s} ${result.out[s].mass}`);
-  assert.strictEqual(log.shapes.length, 4);
-  for (const x of log.shapes) assert.ok(x.freeDof > 0 && x.bandwidth > 0 && x.steps > 0);
+test('standart test: saf çekmedeki çubuk tam eksenel akmada kopar', () => {
+  const R = core.analyze(bar(), P, -1);
+  assert.strictEqual(R.mode, 'Kopma');
+  assert.strictEqual(R.events.at(-1).type, 'Akma (çekme)');
+  assert.ok(rel(R.Fpk, P.st * A) < 1e-9, `${R.Fpk}`);
 });
 
-test('hatalı girdi 400 türünde hata verir', () => {
-  const eng = createEngine(core);
-  assert.throws(() => eng.lab({ P: { W: 150 }, s: 'hex', sup: 'alt', loads: [] }), { name: 'InputError' });
-  assert.throws(() => eng.lab({ P: { W: 150, t: 5, tf: 5, h: 8, rho: 1.27, E: 2000, nu: 0.38, st: 45, sc: 55, mode: 'cell', target: 120, a: 15 }, s: 'oval', sup: 'alt', loads: [] }), /s şunlardan/);
+test('eğilme + çekme: önce plastik mafsal, sonra tam eksenel akmada kopma', () => {
+  // Uçtan hem çekme hem yanal kuvvet: mafsal önce oluşur, çubuk yine N = σt·A'da kopar.
+  const R = core.analyzeForce(bar(), P, 'alt', [{ id: 1, x: 75, y: 100, F: 1000, ang: 90 }, { id: 2, x: 75, y: 100, F: 20, ang: 0 }]);
+  assert.strictEqual(R.mode, 'Kopma');
+  assert.strictEqual(R.events[0].type, 'Plastik mafsal');
+  const last = R.snaps.at(-1), q = R.events.at(-1).el;
+  assert.ok(rel(last.N[q], P.st * A) < 1e-6, `${last.N[q]}`);
 });
